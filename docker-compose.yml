@@ -1,0 +1,35 @@
+services:
+
+  db:
+    image: postgres:16-alpine
+    container_name: medpro-db
+    environment:
+      POSTGRES_DB: medpro
+      POSTGRES_USER: medpro
+      POSTGRES_PASSWORD: medpro
+    ports:
+      - "5432:5432"
+    volumes:
+      - medpro-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medpro -d medpro"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: .
+    container_name: medpro-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/medpro
+      DB_USER: medpro
+      DB_PASSWORD: medpro
+      JWT_SECRET: medpro-segredo-de-desenvolvimento
+    ports:
+      - "8080:8080"
+
+volumes:
+  medpro-db-data:
